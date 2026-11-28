@@ -191,6 +191,7 @@ No setup needed. Each badge opens the file in a free online Python editor and ru
 | File | |
 | --- | --- |
 | [`AGNN.py`](./AGNN.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/AGNN.py) |
+| [`Compression-Accuracy-Tradeoff.py`](./Compression-Accuracy-Tradeoff.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/Compression-Accuracy-Tradeoff.py) |
 | [`Cross-Tower-Bridge-Ablation.py`](./Cross-Tower-Bridge-Ablation.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/Cross-Tower-Bridge-Ablation.py) |
 | [`GoldeVSsipelMethodVSoptim.py`](./GoldeVSsipelMethodVSoptim.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/GoldeVSsipelMethodVSoptim.py) |
 | [`Growth-Policy-Ablation-OptimalCrossTowerAGNN.py`](./Growth-Policy-Ablation-OptimalCrossTowerAGNN.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/Growth-Policy-Ablation-OptimalCrossTowerAGNN.py) |
