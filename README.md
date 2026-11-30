@@ -201,6 +201,7 @@ No setup needed. Each badge opens the file in a free online Python editor and ru
 | [`Sensitivity-to-max_axes.py`](./Sensitivity-to-max_axes.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/Sensitivity-to-max_axes.py) |
 | [`TEST-AGNN.py`](./TEST-AGNN.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/TEST-AGNN.py) |
 | [`TestBestIsGolen.py`](./TestBestIsGolen.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/TestBestIsGolen.py) |
+| [`XGBoost-and-CatBoost.py`](./XGBoost-and-CatBoost.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/XGBoost-and-CatBoost.py) |
 | [`bridge_ablation.py`](./bridge_ablation.py) | [![Run in Python Compiler](https://pythoncompiler.io/badge-run.svg)](https://pythoncompiler.io/?gh=Research-Allen/python-practice/main/bridge_ablation.py) |
 
 Made with [pythoncompiler.io](https://pythoncompiler.io/?utm_source=github&utm_medium=practice-repo) - the free online Python compiler.
