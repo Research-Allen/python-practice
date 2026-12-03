@@ -57,34 +57,7 @@ def make_two_spirals(
   perm = rng.permutation(samples)
   return X[perm], y[perm]
 
-def growth_acceptance_rule(
-    self,
-    train_loss,
-    val_loss,
-    best_val_loss
-):
 
-    loss_improvement = (
-        best_val_loss - val_loss
-    )
-
-    generalization_gap = (
-        val_loss - train_loss
-    )
-
-    accepted = (
-        loss_improvement
-        >= self.LOSS_IMPROVEMENT_THRESHOLD
-        and
-        generalization_gap
-        <= self.MAX_GENERALIZATION_GAP
-    )
-
-    return (
-        accepted,
-        loss_improvement,
-        generalization_gap
-    )
 
 # ==============================================================================
 # 2. ОТБОР ИНФОРМАТИВНЫХ ОСЕЙ И ПРОСТРАНСТВЕННОЕ ХЕШИРОВАНИЕ
@@ -204,6 +177,36 @@ class OptimalCrossTowerAGNN:
     self.seed = seed
     self.LOSS_IMPROVEMENT_THRESHOLD = 0.004
     self.MAX_GENERALIZATION_GAP = 0.020
+
+  def growth_acceptance_rule(
+    self,
+    train_loss,
+    val_loss,
+    best_val_loss
+):
+
+    loss_improvement = (
+        best_val_loss - val_loss
+    )
+
+    generalization_gap = (
+        val_loss - train_loss
+    )
+
+    accepted = (
+        loss_improvement
+        >= self.LOSS_IMPROVEMENT_THRESHOLD
+        and
+        generalization_gap
+        <= self.MAX_GENERALIZATION_GAP
+    )
+
+    return (
+        accepted,
+        loss_improvement,
+        generalization_gap
+    )
+
 
   def _init_graph(self, base_dim):
     self.rng = np.random.RandomState(self.seed)
@@ -699,6 +702,7 @@ class OptimalCrossTowerAGNN:
     base_acc = np.mean(np.argmax(base_probs, axis=1) == y_val)
     base_loss = cross_entropy(y_val_oh, base_probs)
     base_state = self.save_state()
+    self.theory_log = []
     cache_eval = {}
 
     def get_eval(k):
@@ -823,6 +827,16 @@ class OptimalCrossTowerAGNN:
     base_f1 = f1_score(y_val, base_preds, average="macro")
     base_score = 0.5 * base_acc + 0.5 * base_f1
     base_loss = cross_entropy(y_val_oh, probs_val)
+    probs_train = self.forward_sub(
+    X_tr_sub
+)
+
+train_loss = cross_entropy(
+    y_tr_oh,
+    probs_train
+)
+
+val_loss = loss
 
     for flat_idx in np.argsort(importance.ravel()):
       r, c = divmod(flat_idx, self.output_dim)
@@ -882,7 +896,15 @@ class OptimalCrossTowerAGNN:
         self.out_mask.copy(),
         self.b_out.copy(),
     )
-
+  (
+    improved,
+    delta_loss,
+    generalization_gap
+) = self.growth_acceptance_rule(
+    train_loss,
+    val_loss,
+    best_loss
+)
   def restore_state(self, state):
     u_copy, s_copy, next_sid, w_out, o_mask, b_out = state
     self.units = []
@@ -983,7 +1005,38 @@ class OptimalCrossTowerAGNN:
       acc = np.mean(np.argmax(probs_val, axis=1) == y_val)
       loss = cross_entropy(y_val_oh, probs_val)
 
- 
+ (
+    improved,
+    delta_loss,
+    generalization_gap
+) = self.growth_acceptance_rule(
+    train_loss,
+    val_loss,
+    best_loss
+)
+
+self.theory_log.append(
+    {
+        "best_loss_before":
+            float(best_loss),
+
+        "candidate_loss":
+            float(val_loss),
+
+        "delta_loss":
+            float(delta_loss),
+
+        "generalization_gap":
+            float(generalization_gap),
+
+        "accepted":
+            bool(improved),
+
+        "units":
+            len(self.units),
+    }
+)
+
       if improved:
         best_acc = max(best_acc, acc)
         best_loss = min(best_loss, loss)
@@ -1517,45 +1570,7 @@ def run_full_q2_benchmark():
   print(r"\end{tabular}}")
   print(r"\end{table*}")
 
-  # ==========================================================================
-  # ВЫВОД ТАБЛИЦЫ 3: CONSTRUCTIVE SPARSITY (BEFORE VS AFTER POST-PRUNING)
-  # ==========================================================================
-  print("\n" + "%" * 90)
-  print(
-      "% TABLE 3: PRE-PRUNING VS POST-PRUNING STRUCTURAL PROFILE (COPY TO LATEX)"
-  )
-  print("%" * 90)
-  print(r"\begin{table}[t]")
-  print(r"\centering")
-  print(
-      r"\caption{Constructive sparsity of \texttt{OptimalCrossTowerAGNN}"
-      r" before and after final magnitude cleanup relative to dense MLP-32.}"
-  )
-  print(r"\label{tab:pre_post_pruning}")
-  print(r"\resizebox{\columnwidth}{!}{%")
-  print(r"\begin{tabular}{lcccc}")
-  print(r"\toprule")
-  print(
-      r"\textbf{Dataset} & \textbf{Dense MLP Links} & \textbf{Pre-Prune"
-      r" Links} & \textbf{Post-Prune Links} & \textbf{Compression} \\"
-  )
-  print(r"\midrule")
-  for ds_name, ds_res in all_results.items():
-    dense_l = np.mean(ds_res["MLP32"]["links"])
-    pre_l = np.mean(pre_post_prune[ds_name]["pre_links"])
-    post_l = np.mean(pre_post_prune[ds_name]["post_links"])
-    comp = dense_l / max(1.0, post_l)
-    print(
-        f"\\textbf{{{ds_name}}} & {dense_l:.0f} & {pre_l:.1f} & {post_l:.1f} &"
-        f" $\\mathbf{{{comp:.1f}\\times}}$ \\\\"
-    )
-  print(r"\bottomrule")
-  print(r"\end{tabular}}")
-  print(r"\end{table}")
-
-
-if __name__ == "__main__":
-  run_full_q2_benchmark()
+  
 
 # ============================================================
 # AGNN THEORETICAL VERIFICATION
