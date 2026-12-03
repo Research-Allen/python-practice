@@ -148,8 +148,7 @@ class BaseSpatialHasher:
     self.planes = rng.randn(base_dim, n_planes)
     self.offsets = rng.uniform(-1.0, 1.0, size=(1, n_planes))
     self.n_planes = n_planes
-    self.LOSS_IMPROVEMENT_THRESHOLD = 0.004
-    self.MAX_GENERALIZATION_GAP = 0.020
+
 
   def hash_points(self, X):
     bits = ((X @ self.planes + self.offsets) > 0).astype(int)
@@ -203,6 +202,8 @@ class OptimalCrossTowerAGNN:
     self.sparsity_penalty = sparsity_penalty
     self.max_bridges_per_unit = max_bridges_per_unit
     self.seed = seed
+    self.LOSS_IMPROVEMENT_THRESHOLD = 0.004
+    self.MAX_GENERALIZATION_GAP = 0.020
 
   def _init_graph(self, base_dim):
     self.rng = np.random.RandomState(self.seed)
@@ -982,9 +983,7 @@ class OptimalCrossTowerAGNN:
       acc = np.mean(np.argmax(probs_val, axis=1) == y_val)
       loss = cross_entropy(y_val_oh, probs_val)
 
-      improved = (acc > best_acc + 0.002) or (
-          loss < best_loss - 0.004 and acc >= best_acc - 0.003
-      )
+ 
       if improved:
         best_acc = max(best_acc, acc)
         best_loss = min(best_loss, loss)
@@ -1842,26 +1841,26 @@ class AGNNTheoryTester:
 # LOGGING TO ADD INSIDE fit()
 # ============================================================
 
-# before growth loop
-#
-# self.theory_log = []
+ before growth loop
 
-# before if improved:
-#
-# delta_loss = max(
-#     0.0,
-#     best_loss - loss
-# )
-#
-# self.theory_log.append(
-#     {
-#         "best_loss_before": float(best_loss),
-#         "candidate_loss": float(loss),
-#         "delta_loss": float(delta_loss),
-#         "accepted": bool(improved),
-#         "units": len(self.units)
-#     }
-# )
+ self.theory_log = []
+
+ before if improved:
+
+ delta_loss = max(
+     0.0,
+     best_loss - loss
+ )
+
+ self.theory_log.append(
+     {
+         "best_loss_before": float(best_loss),
+         "candidate_loss": float(loss),
+         "delta_loss": float(delta_loss),
+         "accepted": bool(improved),
+         "units": len(self.units)
+     }
+ )
 
 # ============================================================
 # AFTER TRAINING
